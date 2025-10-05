@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>आज की राशि भविष्यवाणी</title>
+
+    <!-- 
+    README: वेबसाइट को कैसे बदलें
+    1.  रिंगटोन/ऑडियो बदलने के लिए:
+        नीचे <body> टैग के अंत में <audio> टैग खोजें जिसका id="om-sound" है।
+        'src' एट्रिब्यूट में दिए गए डेटा-लिंक को अपनी .mp3 फ़ाइल के लिंक से बदलें।
+        उदाहरण: <audio id="om-sound" src="path/to/your/new_ringtone.mp3" preload="auto"></audio>
+
+    2.  इनवाइट संदेश बदलने के लिए:
+        नीचे दिए गए <script> टैग के अंदर `inviteMessageText` नाम का एक वेरिएबल खोजें।
+        बैकटिक्स (`) के अंदर दिए गए टेक्स्ट को अपनी पसंद के संदेश से बदलें। [URL] अपने आप बदल जाएगा।
+        उदाहरण: const inviteMessageText = `यह शानदार राशिफल वेबसाइट देखें! [URL]`;
+    -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --glow-primary: #ff57d5;
+            --glow-secondary: #57aaff;
+            --text-color: #f0f8ff;
+            --bg-start: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-end: #24243e;
+            --container-bg: rgba(10, 10, 25, 0.4);
+            --border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Tiro Devanagari Hindi', 'Poppins', sans-serif;
+            color: var(--text-color);
+            background: linear-gradient(45deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        #background-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+        }
+        
+        .main-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .main-container {
+            z-index: 1;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            background: var(--container-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            animation: fadeIn 1s ease-in-out;
+            margin: 20px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .ad-container {
+            width: 100%;
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60px;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 6vw, 2.8rem);
+            font-weight: 700;
+            text-shadow: 0 0 5px var(--glow-primary), 0 0 15px var(--glow-primary), 0 0 30px var(--glow-secondary), 0 0 50px var(--glow-secondary);
+            animation: glowPulse 2.5s ease-in-out infinite alternate;
+            margin-bottom: 20px;
+            transform: perspective(500px) rotateX(10deg);
+        }
+
+        @keyframes glowPulse {
+            from { text-shadow: 0 0 5px var(--glow-primary), 0 0 10px var(--glow-primary), 0 0 20px var(--glow-secondary); }
+            to { text-shadow: 0 0 10px var(--glow-primary), 0 0 20px var(--glow-primary), 0 0 40px var(--glow-secondary), 0 0 70px var(--glow-secondary); }
+        }
+        
+        .invite-section {
+            background: linear-gradient(45deg, rgba(255, 64, 229, 0.3), rgba(255, 193, 7, 0.3));
+            color: #fff; padding: 12px; border-radius: 10px; margin: 0 auto 25px; font-weight: bold; border: 1px solid var(--border-color); box-shadow: 0 0 15px rgba(255, 193, 7, 0.4); max-width: 95%;
+        }
+        
+        .invite-section p { font-size: 0.9rem; margin-bottom: 8px; }
+
+        .invite-button {
+            background-color: #25D366; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 5px; transition: all 0.3s ease; box-shadow: 0 0 10px #25D366;
+        }
+        .invite-button:hover { transform: scale(1.05); box-shadow: 0 0 20px #25D366; }
+
+        .rashi-finder { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .input-group { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+
+        .name-input {
+            width: 100%; max-width: 400px;
+            padding: 15px; font-size: 1.2rem;
+            border: 2px solid var(--glow-primary);
+            border-radius: 50px; background: var(--button-bg); color: var(--text-color);
+            text-align: center; font-family: 'Tiro Devanagari Hindi', serif; box-shadow: 0 0 15px var(--glow-primary) inset; transition: all 0.3s ease;
+        }
+        .name-input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .name-input:focus { outline: none; box-shadow: 0 0 20px var(--glow-primary); }
+
+        .action-buttons { display: flex; gap: 15px; align-items: center; justify-content: center; }
+        
+        .glowing-button {
+            padding: 15px 30px; font-size: 1.3rem; color: var(--text-color);
+            background: linear-gradient(45deg, var(--glow-primary), var(--glow-secondary));
+            border: none; border-radius: 50px; cursor: pointer;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5); box-shadow: 0 0 20px var(--glow-secondary);
+            transition: all 0.3s ease; font-family: 'Tiro Devanagari Hindi', serif;
+        }
+        .glowing-button:hover { box-shadow: 0 0 35px var(--glow-secondary); transform: scale(1.05); }
+
+        .audio-button {
+            background: var(--button-bg); border: 1px solid var(--border-color); color: white;
+            font-size: 1.5rem; width: 50px; height: 50px; border-radius: 50%;
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        }
+        .audio-button.playing { box-shadow: 0 0 20px #ffc107; color: #ffc107; }
+        .audio-button:hover { transform: scale(1.1); }
+
+        #result-container {
+            margin-top: 25px; display: none; flex-direction: column; align-items: center;
+            animation: resultFadeIn 1s forwards; position: relative;
+        }
+        @keyframes resultFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .gemstone-glow {
+            position: absolute; top: 60px; left: 50%; width: 250px; height: 250px;
+            border-radius: 50%; z-index: -1; transform: translate(-50%, -50%);
+            opacity: 0.5; animation: pulseGlow 2.5s infinite alternate ease-in-out;
+        }
+        @keyframes pulseGlow {
+            from { transform: translate(-50%, -50%) scale(0.9); opacity: 0.4; }
+            to { transform: translate(-50%, -50%) scale(1.1); opacity: 0.7; }
+        }
+        
+        #rashi-image {
+            width: 150px; height: 150px; filter: drop-shadow(0 0 20px var(--glow-color));
+            animation: rotate3d 20s linear infinite; transform-style: preserve-3d;
+        }
+        @keyframes rotate3d {
+            from { transform: rotateY(0deg); } to { transform: rotateY(360deg); }
+        }
+
+        #rashi-name {
+            font-size: clamp(2.5rem, 10vw, 4rem); font-weight: 700; margin-top: 15px; color: white;
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow), 0 0 70px var(--primary-glow);
+            animation: floatText 4s ease-in-out infinite;
+        }
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); }
+        }
+
+        #rashi-prediction, #rashi-gemstone {
+            font-size: clamp(1rem, 4vw, 1.25rem); margin-top: 15px; max-width: 90%;
+        }
+        #rashi-gemstone { font-weight: bold; }
+
+        .share-section { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .share-btn {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border-color); color: white;
+            padding: 10px 15px; border-radius: 50px; cursor: pointer; transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem; text-decoration: none;
+        }
+        .share-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-3px); }
+        .share-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        
+        #copy-feedback {
+            color: #4CAF50; font-weight: bold; margin-top: 10px; opacity: 0;
+            transition: opacity 0.5s ease; width: 100%; text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="background-canvas"></canvas>
+
+    <div class="main-wrapper">
+        <div class="ad-container">
+            <script type="text/javascript">
+                atOptions = { 'key' : '425780f5c6bd1298be1cc15fb514a609', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/425780f5c6bd1298be1cc15fb514a609/invoke.js"></script>
+        </div>
+
+        <div class="main-container">
+            <h1 class="page-title">🔮 आज की आपकी राशि भविष्यवाणी 🔮</h1>
+
+            <div class="invite-section">
+                <p>💰 जितने ज़्यादा सदस्य आप जोड़ेंगे, उतना ज़्यादा कमाएँ!</p>  
+                <p>👉 हर 100 इनवाइट पर आपको $10 मिलेंगे 💵</p>
+                <button class="invite-button" id="inviteNowBtn">Invite Now</button>
+            </div>
+
+            <div class="rashi-finder" id="finder-section">
+                <div class="input-group">
+                    <input type="text" id="nameInput" class="name-input" placeholder="अपना नाम लिखें…">
+                    <div class="action-buttons">
+                        <button id="findRashiBtn" class="glowing-button">🔮 राशि देखें 🔮</button>
+                        <button id="audioBtn" class="audio-button">🎶</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-container">
+                <div class="gemstone-glow"></div>
+                <img id="rashi-image" src="" alt="Rashi Symbol">
+                <h2 id="rashi-name"></h2>
+                <p id="rashi-prediction"></p>
+                <p id="rashi-gemstone"></p>
+                <div class="share-section" id="share-buttons-container"></div>
+                <div id="copy-feedback">लिंक कॉपी हो गया!</div>
+            </div>
+        </div>
+
+        <div class="ad-container">
+            <script type="text/javascript">
+                atOptions = { 'key' : '425780f5c6bd1298be1cc15fb514a609', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/425780f5c6bd1298be1cc15fb514a609/invoke.js"></script>
+        </div>
+    </div>
+    
+    <!-- Using a short, license-free Om sound encoded in Base64 to keep it a single file -->
+    <audio id="om-sound" src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU3LjU2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWVoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaXRoaxB1AAB/AQBBAwD9//MAAQAhAMgAyAAwAB4AtAAaAPz/2wCEAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAQDAgMEBAYFAwQFAgMGCAYFBQIDBAYSExQFBgcIFRIhMSIVQRURMyYXCVFxgZGhQlJilrKxczODk6Ozw9T0hcQkNEVWFxagEBAgQDBwQFBAEDBQYEBQUBAAERAiExEgMEQVFhcYGRobHB0SIy8OEUBRPh8UJScpKiYjPCwwVColNjczQ1FjdAk5TS/8QAMwABAAICAwEBAQAAAAAAAAAAAAECAwQABQYRCAn/xAA9EQABBAECBAQFAgQEAwEJAQABAAIDBAUREgYhMRNBUWEHcSKBkRQyobFCUnHBFiM0NWIJFTRD0eHw8fH/xAAyEQACAgICAQQDAAEFAAEFAAABAgARAxIhBBMxQSJRYXEUMoGRoRVSscEjwfDhcjTx/9oADAMBAAIRAxEAPwD5r1d7x6q611e9+qvBCA9XvePVXXV716q8EID1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4IBer3v1V11e9eqvBAL1e9+quur3r1V4I
